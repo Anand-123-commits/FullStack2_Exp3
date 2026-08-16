@@ -2,11 +2,15 @@ const express = require('express');
 const dotenv = require('dotenv');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
+const path = require('path');
 
 dotenv.config();
 
 const app = express();
 app.use(express.json());
+
+// Serve a simple web page from the public directory
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 const users = new Map();
 const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret';
@@ -100,16 +104,7 @@ app.get('/api/admin/users', authenticateToken, authorizeRole('admin'), (req, res
 });
 
 app.get('/', (req, res) => {
-  res.json({
-    message: 'JWT RBAC API is running',
-    endpoints: {
-      health: '/api/health',
-      register: 'POST /api/auth/register',
-      login: 'POST /api/auth/login',
-      profile: 'GET /api/profile',
-      adminUsers: 'GET /api/admin/users'
-    }
-  });
+  return res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
 });
 
 app.get('/api/health', (req, res) => {
